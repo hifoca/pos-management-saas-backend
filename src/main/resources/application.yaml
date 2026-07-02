@@ -11,5 +11,18 @@ spring:
     hibernate:
       ddl-auto: update
 
+jwt:
+  access-token-key: ${JWT_ACCESS_SECRET}
+  access-token-expiration: ${JWT_ACCESS_EXPIRATION}
+  refresh-token-key: ${JWT_REFRESH_SECRET}
+  refresh-token-expiration: ${JWT_REFRESH_EXPIRATION}
+
+logging:
+  level:
+    org:
+      springframework:
+        security: TRACE
+
+
 
 

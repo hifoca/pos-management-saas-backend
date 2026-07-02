@@ -6,6 +6,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -33,13 +34,12 @@ public class User {
     private String email;
 
 
-
     private Boolean verified;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private Store store;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private Branch branch;
 
     private LocalDateTime lastLogin;
@@ -49,6 +49,11 @@ public class User {
 
     @CreationTimestamp
     private LocalDateTime updateAt;
+
+    @OneToMany(mappedBy = "user")
+    private Set<UserRole> userRoles;
+
+
 
 
 

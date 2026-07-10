@@ -13,7 +13,11 @@ public class StoreMapper {
                 .id(store.getId())
                 .brand(store.getBrand())
                 .description(store.getDescription())
-                .description(store.getDescription())
+                .logoUrl(store.getLogoUrl())
+                .contactEmail(store.getContactEmail())
+                .contactPhone(store.getContactPhone())
+                .businessRegistrationNumber(store.getBusinessRegistrationNumber())
+                .storeType(store.getStoreType().toString())
                 .build();
 
     }

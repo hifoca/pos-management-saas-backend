@@ -9,4 +9,6 @@ public class LoginResponse {
     private String accessToken;
     private String refreshToken;
     private UserDTO user;
+    private Long storeId;
+    private Long branchId;
 }

@@ -12,4 +12,10 @@ public class StoreDTO {
     private String brand;
     private String description;
     private String storeType;
+    private String storeStatus;
+    private String contactEmail;
+    private String contactPhone;
+    private String logoUrl;
+    private String businessRegistrationNumber;
+
 }

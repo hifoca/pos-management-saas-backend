@@ -41,7 +41,7 @@ public class UserService implements IUserService {
 
         Set<String> stringRole = jwtService.getRoles(customUserDetails);
 
-        if(stringRole.contains("ROLE_" + UserRole.STORE_MANAGER.toString())){
+        if(stringRole.contains("ROLE_" + UserRole.OWNER.toString())){
             List<User> userList = userRepository.findByStoreIdAndRoleName(customUserDetails.getUser().getStore().getId(), UserRole.BRANCH_CASHIER.toString());
             for (User user: userList){
                     userResponseList.add(UserMapper.toDTO(user));

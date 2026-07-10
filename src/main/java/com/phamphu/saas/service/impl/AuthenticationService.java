@@ -68,6 +68,8 @@ public class AuthenticationService implements IAuthenticationService {
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .user(UserMapper.toDTO(user))
+                .storeId(user.getStore().getId())
+                .branchId(user.getBranch().getId())
                 .build();
 
     }

@@ -1,0 +1,131 @@
+package com.phamphu.saas.controller.store;
+
+import com.phamphu.saas.dto.request.UpdateStoreProfileRequest;
+import com.phamphu.saas.dto.response.PageResponse;
+import com.phamphu.saas.dto.response.ResponseData;
+import com.phamphu.saas.dto.response.StoreDTO;
+import com.phamphu.saas.enums.StoreStatus;
+import com.phamphu.saas.enums.StoreType;
+import com.phamphu.saas.service.impl.CustomUserDetails;
+import com.phamphu.saas.service.interfaces.IStoreService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/store")
+@RequiredArgsConstructor
+@Slf4j
+public class StoreController {
+
+    private final IStoreService storeService;
+
+
+    @GetMapping("/me")
+    public ResponseData<StoreDTO> getMyStore(@AuthenticationPrincipal CustomUserDetails customUserDetails){
+        log.info("Get my store request - userId={}", customUserDetails.getUser().getId());
+        StoreDTO storeDTO = storeService.getMyStore(customUserDetails);
+        log.info("Get my store success - userId={}, storeId={}",
+                customUserDetails.getUser().getId(),
+                storeDTO.getId());
+
+        return new ResponseData<>("Get store success", storeDTO, HttpStatus.OK.value());
+
+
+    }
+
+    @PatchMapping("/me")
+    @PreAuthorize("hasRole('OWNER')")
+    public ResponseData<StoreDTO> updateStoreProfile(@Valid @RequestBody UpdateStoreProfileRequest updateStoreProfileRequest,
+                                                     @AuthenticationPrincipal CustomUserDetails customUserDetails){
+        log.info("Update store profile request - userId={}",
+                customUserDetails.getUser().getId());
+        StoreDTO storeDTO = storeService.updateStoreProfile(updateStoreProfileRequest, customUserDetails);
+        log.info("Update store profile success - userId={}, storeId={}",
+                customUserDetails.getUser().getId(),
+                storeDTO.getId());
+        return new ResponseData<>("Update store success", storeDTO, HttpStatus.OK.value());
+    }
+
+
+    //API tạo Store - ADMIN
+
+    //API xem danh sách các store - ADMIN
+    //API xem chi tiết các Store - ADMIN
+    //API các Store cần phê duyệt -ADMIN
+
+    //Thêm nhân viên vào Store -ADMIN AND OWNER
+
+    @GetMapping("")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseData<PageResponse<List<StoreDTO>>> getStores(@RequestParam(required = false, defaultValue = "0") int pageNo,
+                                                              @RequestParam(required = false) String keyword, @RequestParam(required = false) StoreStatus storeStatus,
+                                                              @RequestParam(required = false) StoreType storeType){
+        log.info(
+                "Get stores request - pageNo={}, keyword={}, status={}, type={}",
+                pageNo,
+                keyword,
+                storeStatus,
+                storeType
+        );
+        PageResponse<List<StoreDTO>> storeDTOPageResponse = storeService.getStores(pageNo, keyword, storeStatus, storeType);
+        log.info("Get stores success - pageNo={}, totalElements={}, totalPages={}",
+                pageNo,
+                storeDTOPageResponse.getPageSize(),
+                storeDTOPageResponse.getTotalPage());
+
+        return new ResponseData<>("Get list store success", storeDTOPageResponse, HttpStatus.OK.value());
+
+    }
+
+    @GetMapping("{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseData<StoreDTO> getStoreById(@PathVariable Long id){
+        log.info("Get store by id request - storeId={}", id);
+        StoreDTO storeDTO = storeService.getStoreById(id);
+        log.info("Get store by id success - storeId={}", id);
+        return new ResponseData<>("Get store success", storeDTO, HttpStatus.OK.value());
+    }
+
+
+    @GetMapping("/pending")
+    public ResponseData<PageResponse<List<StoreDTO>>> getPendingStores(@RequestParam(required = false) String keyword,
+                                                                       @RequestParam(required = false, defaultValue = "0") Integer pageNo){
+        log.info("Get pending stores request - pageNo={}, keyword={}", pageNo, keyword);
+        PageResponse<List<StoreDTO>> storeDTOPageResponse = storeService.getPendingStores(keyword, pageNo);
+
+        return new ResponseData<>("Get pending stores success", storeDTOPageResponse, HttpStatus.OK.value());
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}

@@ -2,7 +2,7 @@ package com.phamphu.saas.enums;
 
 public enum UserRole {
     ADMIN,
-    STORE_MANAGER,
+    OWNER,
     BRANCH_MANAGER,
     BRANCH_CASHIER,
     CUSTOMER

@@ -25,6 +25,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.Set;
@@ -145,7 +146,7 @@ public class AuthenticationService implements IAuthenticationService {
                 .from("accessToken", accessToken)
                 .httpOnly(true)
                 .path("/")
-                .maxAge(accessTokenExpiration / 1000)
+                .maxAge(Duration.ofMillis(accessTokenExpiration))
                 .sameSite("Strict")
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
@@ -161,7 +162,7 @@ public class AuthenticationService implements IAuthenticationService {
                 .from("refreshToken", refreshToken)
                 .httpOnly(true)
                 .path("/")
-                .maxAge( refreshTokenExpiration / 1000)
+                .maxAge( Duration.ofMillis(refreshTokenExpiration))
                 .sameSite("Strict")
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());

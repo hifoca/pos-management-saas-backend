@@ -6,6 +6,7 @@ import com.phamphu.saas.dto.response.RefreshTokenResponse;
 import com.phamphu.saas.dto.response.ResponseData;
 
 import com.phamphu.saas.service.interfaces.IAuthenticationService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -27,9 +28,9 @@ public class AuthenticationController {
 
 
     @PostMapping("/login")
-    public ResponseData<LoginResponse> login(@RequestBody LoginRequest loginRequest){
+    public ResponseData<LoginResponse> login(@RequestBody LoginRequest loginRequest, HttpServletResponse response){
         log.info("[AUTH] Processing login request for username: {}", loginRequest.getEmail());
-        LoginResponse loginResponse = authenticationService.loginResponse(loginRequest);
+        LoginResponse loginResponse = authenticationService.loginResponse(loginRequest, response);
         log.info("[AUTH] Login successful for username: {}", loginRequest.getEmail());
         return new ResponseData<>("Login success", loginResponse, HttpStatus.OK.value());
 
@@ -37,9 +38,9 @@ public class AuthenticationController {
 
 
     @PostMapping("/refresh")
-    public ResponseData<RefreshTokenResponse> refreshToken(@RequestHeader("x-token") String refreshToken){
+    public ResponseData<RefreshTokenResponse> refreshToken(@CookieValue(name = "refreshToken", required = false) String refreshToken, HttpServletResponse  response){
         log.info("[AUTH] Processing refresh token request");
-        RefreshTokenResponse refreshTokenResponse = authenticationService.refreshTokenResponse(refreshToken);
+        RefreshTokenResponse refreshTokenResponse = authenticationService.refreshTokenResponse(refreshToken, response);
         log.info("[AUTH] Refresh token completed successfully");
         return new ResponseData<>("Refresh token success", refreshTokenResponse, HttpStatus.OK.value());
 
@@ -47,11 +48,12 @@ public class AuthenticationController {
     }
 
     @PostMapping("/logout")
-    public ResponseData<String> logout(@RequestHeader("x-token") String refreshToken) {
+    public ResponseData<String> logout(@CookieValue(name = "refreshToken", required = false) String refreshToken,
+                                       HttpServletResponse response) {
         log.info("[AUTH] Processing logout request");
-        String message = authenticationService.logout(refreshToken);
+        authenticationService.logout(refreshToken, response);
         log.info("[AUTH] Logout completed successfully");
-        return new ResponseData<>("Logout success", message, HttpStatus.OK.value());
+        return new ResponseData<>("Logout success", "Logged out successfully", HttpStatus.OK.value());
     }
 
 }

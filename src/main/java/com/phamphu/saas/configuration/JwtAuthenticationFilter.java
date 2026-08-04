@@ -2,9 +2,9 @@ package com.phamphu.saas.configuration;
 
 import com.phamphu.saas.enums.TokenType;
 import com.phamphu.saas.service.impl.JwtService;
-import io.micrometer.common.util.StringUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -28,33 +28,43 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         logger.info("----------------JwtAuthenticationFilter------------------");
 
-        String authenHeader = request.getHeader("Authorization");
+        String token = extractTokenFromCookie(request);
+        if(token != null){
 
-        if(StringUtils.isBlank(authenHeader) || !authenHeader.startsWith("Bearer ")){
-            filterChain.doFilter(request, response);
-            return ;
-        }
+            try{
+                String username = jwtService.extractUserName(token, TokenType.ACCESS_TOKEN);
+                if(SecurityContextHolder.getContext().getAuthentication() == null){
+                    UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                    if(jwtService.isValidToken(userDetails, token, TokenType.ACCESS_TOKEN)){
+                        Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        String token = authenHeader.substring(7);
-
-        try{
-            String username = jwtService.extractUserName(token, TokenType.ACCESS_TOKEN);
-            if(SecurityContextHolder.getContext().getAuthentication() == null){
-              UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-              if(jwtService.isValidToken(userDetails, token, TokenType.ACCESS_TOKEN)){
-                  Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                  SecurityContextHolder.getContext().setAuthentication(authentication);
-
-              }
-
-
-
+                    }
+                }
+            } catch (Exception e) {
+                throw new RuntimeException(e);
             }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+
         }
+
+
         filterChain.doFilter(request, response);
 
+
+
+    }
+
+    private String extractTokenFromCookie(HttpServletRequest request){
+       Cookie[] cookies = request.getCookies();
+       if(cookies != null){
+           for (Cookie cookie: cookies){
+               if(cookie.getName().equals("accessToken")){
+                   return cookie.getValue();
+               }
+           }
+
+       }
+       return null;
 
 
     }

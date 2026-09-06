@@ -1,5 +1,6 @@
 package com.phamphu.saas.modal;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -27,6 +28,14 @@ public class Customer {
 
     @Column(name = "email", nullable = false, unique = true)
     private String email;
+
+    @Column(name = "points", nullable = false, columnDefinition = "INT DEFAULT 0")
+    private int points;
+
+    @ManyToOne
+    @JoinColumn(name = "store_id")
+    private Store store;
+
 
     @CreationTimestamp
     private LocalDateTime createdAt;

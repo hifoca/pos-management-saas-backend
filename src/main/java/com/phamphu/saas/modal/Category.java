@@ -19,6 +19,6 @@ public class Category {
     @Column(name = "name", length = 255)
     private String name;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private Store store;
 }

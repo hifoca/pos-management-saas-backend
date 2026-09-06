@@ -9,7 +9,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "payemt")
+@Table(name = "payment")
 @Getter
 @Setter
 @Builder

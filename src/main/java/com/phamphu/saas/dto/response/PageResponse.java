@@ -9,7 +9,6 @@ public class PageResponse<T> {
     private Integer pageNo;
     private Integer pageSize;
     private Integer totalPage;
-    private Integer totalElements;
     private T items;
 
 

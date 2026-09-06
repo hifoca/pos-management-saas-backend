@@ -14,7 +14,7 @@ public interface IStoreService {
 
     StoreDTO getMyStore(CustomUserDetails customUserDetails);
     StoreDTO updateStoreProfile(UpdateStoreProfileRequest updateStoreProfileRequest, CustomUserDetails customUserDetails);
-    PageResponse<List<StoreDTO>> getStores(int pageNo, String keyword, StoreStatus storeStatus, StoreType storeType);
+    PageResponse<List<StoreDTO>> getStores(Integer pageNo, String keyword, StoreStatus storeStatus, StoreType storeType);
     StoreDTO getStoreById(Long id);
     PageResponse<List<StoreDTO>> getPendingStores(String keyword, Integer pageNo);
 }

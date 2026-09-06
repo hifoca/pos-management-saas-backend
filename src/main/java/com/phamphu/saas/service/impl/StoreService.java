@@ -65,7 +65,7 @@ public class StoreService implements IStoreService {
     }
 
     @Override
-    public PageResponse<List<StoreDTO>> getStores(int pageNo, String keyword, StoreStatus storeStatus, StoreType storeType) {
+    public PageResponse<List<StoreDTO>> getStores(Integer pageNo, String keyword, StoreStatus storeStatus, StoreType storeType) {
         if(pageNo < 0){
             throw new InValidException("Page number must not be less than 0");
         }

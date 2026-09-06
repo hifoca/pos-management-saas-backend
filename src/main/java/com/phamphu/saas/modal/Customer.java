@@ -29,6 +29,9 @@ public class Customer {
     @Column(name = "email", nullable = false, unique = true)
     private String email;
 
+    @Column(name = "points", nullable = false, columnDefinition = "INT DEFAULT 0")
+    private int points;
+
     @ManyToOne
     @JoinColumn(name = "store_id")
     private Store store;

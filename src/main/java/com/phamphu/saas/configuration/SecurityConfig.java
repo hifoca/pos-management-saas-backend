@@ -39,7 +39,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception{
         httpSecurity
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(authorizeRequest -> authorizeRequest.requestMatchers("/api/v1/auth/**", "/error").permitAll().anyRequest().authenticated())
+                .authorizeHttpRequests(authorizeRequest -> authorizeRequest.requestMatchers("/api/v1/auth/**", "/error", "/swagger-ui/**", "/api-docs/**").permitAll().anyRequest().authenticated())
                 .sessionManagement(sessionManagement -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

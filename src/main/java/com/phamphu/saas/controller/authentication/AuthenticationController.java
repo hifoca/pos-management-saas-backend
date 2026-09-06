@@ -20,11 +20,6 @@ import org.springframework.web.bind.annotation.*;
 public class AuthenticationController {
 
     private final IAuthenticationService authenticationService;
-
-
-
-
-
     @PostMapping("/login")
     public ResponseData<LoginResponse> login(@RequestBody LoginRequest loginRequest, HttpServletResponse response){
         log.info("[AUTH] Processing login request for username: {}", loginRequest.getEmail());

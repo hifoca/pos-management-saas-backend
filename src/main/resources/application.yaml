@@ -17,6 +17,12 @@ jwt:
   refresh-token-key: ${JWT_REFRESH_SECRET}
   refresh-token-expiration: ${JWT_REFRESH_EXPIRATION}
 
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
 logging:
   level:
     org:

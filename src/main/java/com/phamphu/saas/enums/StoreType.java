@@ -7,6 +7,4 @@ public enum StoreType {
     SUPERMARKET,
     PHARMACY,
     BOOKSTORE,
-    SALON,
-    OTHER
 }

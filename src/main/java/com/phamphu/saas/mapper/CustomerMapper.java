@@ -10,6 +10,8 @@ public class CustomerMapper {
                 .id(customer.getId())
                 .email(customer.getEmail())
                 .fullName(customer.getFullName())
+                .phone(customer.getPhone())
+                .points(customer.getPoints())
                 .build();
     }
 }

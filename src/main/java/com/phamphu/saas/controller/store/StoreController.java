@@ -8,6 +8,8 @@ import com.phamphu.saas.enums.StoreStatus;
 import com.phamphu.saas.enums.StoreType;
 import com.phamphu.saas.service.impl.CustomUserDetails;
 import com.phamphu.saas.service.interfaces.IStoreService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,12 +24,14 @@ import java.util.List;
 @RequestMapping("/api/v1/store")
 @RequiredArgsConstructor
 @Slf4j
+@Tag(name = "Stores", description = "APIs quản lý cửa hàng")
 public class StoreController {
 
     private final IStoreService storeService;
 
 
     @GetMapping("/me")
+    @Operation(summary = "Lấy thông tin chi tiết của một cửa hàng")
     public ResponseData<StoreDTO> getMyStore(@AuthenticationPrincipal CustomUserDetails customUserDetails){
         log.info("Get my store request - userId={}", customUserDetails.getUser().getId());
         StoreDTO storeDTO = storeService.getMyStore(customUserDetails);
@@ -42,6 +46,7 @@ public class StoreController {
 
     @PatchMapping("/me")
     @PreAuthorize("hasRole('OWNER')")
+    @Operation(summary = "Cập nhật thông tin profile cửa hàng", description = "Cho phép chủ cửa hàng (OWNER) cập nhật thông tin profile của cửa hàng của mình. ")
     public ResponseData<StoreDTO> updateStoreProfile(@Valid @RequestBody UpdateStoreProfileRequest updateStoreProfileRequest,
                                                      @AuthenticationPrincipal CustomUserDetails customUserDetails){
         log.info("Update store profile request - userId={}",
@@ -64,7 +69,8 @@ public class StoreController {
 
     @GetMapping("")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseData<PageResponse<List<StoreDTO>>> getStores(@RequestParam(required = false, defaultValue = "0") int pageNo,
+    @Operation(summary = "Lấy danh sách các cửa hàng", description = "Cho phép (ADMIN) lấy danh sách các cửa hàng, hỗ trợ tìm kiếm theo keyword, store status, store type và phân trang")
+    public ResponseData<PageResponse<List<StoreDTO>>> getStores(@RequestParam(required = false, defaultValue = "0") Integer pageNo,
                                                               @RequestParam(required = false) String keyword, @RequestParam(required = false) StoreStatus storeStatus,
                                                               @RequestParam(required = false) StoreType storeType){
         log.info(
@@ -86,6 +92,7 @@ public class StoreController {
 
     @GetMapping("{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Lấy thông tin chi tiết một cửa hàng", description = "Cho phép (ADMIN) lấy thông tin chi tiết của một cửa hàng")
     public ResponseData<StoreDTO> getStoreById(@PathVariable Long id){
         log.info("Get store by id request - storeId={}", id);
         StoreDTO storeDTO = storeService.getStoreById(id);
@@ -95,6 +102,8 @@ public class StoreController {
 
 
     @GetMapping("/pending")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Lấy danh sách các cửa hàng cần phê duyệt", description = "Cho phép (ADMIN) lấy danh sách các cửa hàng cần phê duyệt, hỗ trợ tìm kiếm theo keyword, phân trang")
     public ResponseData<PageResponse<List<StoreDTO>>> getPendingStores(@RequestParam(required = false) String keyword,
                                                                        @RequestParam(required = false, defaultValue = "0") Integer pageNo){
         log.info("Get pending stores request - pageNo={}, keyword={}", pageNo, keyword);

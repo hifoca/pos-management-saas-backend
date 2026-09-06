@@ -21,4 +21,7 @@ public class CustomerDTO {
 
 
     private String email;
+
+
+    private int points;
 }

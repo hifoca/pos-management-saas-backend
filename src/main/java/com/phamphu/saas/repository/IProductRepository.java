@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface IProductRepository extends JpaRepository<Product, Long> {
 
@@ -23,5 +25,8 @@ public interface IProductRepository extends JpaRepository<Product, Long> {
     from Product p join p.category c join p.store s  join p.inventoryList i join i.branch b \s
     where (:keyword is null or lower(p.name) like concat ("%", lower(:keyword), "%")) and (:category is null or lower(c.name) = lower(:category)) and (s.id = :storeId) and (b.id = :branchId)\s""")
     Page<ProductDTO> search(String keyword, String category, Long storeId, Long branchId, Pageable pageable);
+
+    @Query("select p from Product p join fetch p.store")
+    Optional<Product> findById(Long productId);
 
 }

@@ -7,5 +7,5 @@ import com.phamphu.saas.service.impl.CustomUserDetails;
 import java.util.List;
 
 public interface ICustomerService {
-    List<CustomerDTO> getListCustomer(CustomUserDetails customUserDetails);
+    List<CustomerDTO> getListCustomer(String phone, Integer limit, CustomUserDetails customUserDetails);
 }

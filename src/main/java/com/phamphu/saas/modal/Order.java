@@ -1,12 +1,14 @@
 package com.phamphu.saas.modal;
 
 import com.phamphu.saas.enums.OrderStatus;
+import com.phamphu.saas.enums.PaymentGateway;
 import com.phamphu.saas.enums.PaymentType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "orders")
@@ -21,7 +23,22 @@ public class Order {
     private Long id;
 
     @Column(name = "total_amount")
-    private Double totalAmount;
+
+    private BigDecimal totalAmount;
+
+    // số điểm khách đã dùng
+    private Integer pointsUsed;
+
+    // số tiền được giảm
+    @Column(name = "discount_amount")
+    private Double discountAmount;
+
+    // tổng tiền hàng trước giảm
+    @Column(name = "subtotal_amount", precision = 19, scale = 0)
+    private Double subtotalAmount;
+
+    @Column(name = "invoice_number", nullable = false, unique = true, length = 50)
+    private String invoiceNumber;
 
     @ManyToOne
     private Branch branch;
@@ -32,11 +49,8 @@ public class Order {
     @ManyToOne
     private Customer customer;
 
-
-    @Column(name = "payment_type")
-    private PaymentType paymentType;
-
     @Column(name = "order_status")
+    @Enumerated(EnumType.STRING)
     private OrderStatus orderStatus;
 
     @CreationTimestamp

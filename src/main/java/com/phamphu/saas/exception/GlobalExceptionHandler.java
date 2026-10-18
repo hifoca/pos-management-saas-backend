@@ -37,6 +37,34 @@ public class GlobalExceptionHandler {
 
     }
 
+    @ExceptionHandler(InValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleInValidException(InValidException exception, WebRequest webRequest) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Invalid request", exception.getMessage(), webRequest);
+    }
+
+    @ExceptionHandler(ResourceNotFound.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleResourceNotFound(ResourceNotFound exception, WebRequest webRequest) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, "Resource not found", exception.getMessage(), webRequest);
+    }
+
+    @ExceptionHandler(InsufficientStockException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleInsufficientStockException(InsufficientStockException exception, WebRequest webRequest) {
+        return buildErrorResponse(HttpStatus.CONFLICT, "Insufficient stock", exception.getMessage(), webRequest);
+    }
+
+    private ErrorResponse buildErrorResponse(HttpStatus status, String error, String message, WebRequest webRequest) {
+        ErrorResponse errorResponse = new ErrorResponse();
+        errorResponse.setTimestamp(LocalDateTime.now());
+        errorResponse.setStatus(status.value());
+        errorResponse.setError(error);
+        errorResponse.setMessage(message);
+        errorResponse.setPath(webRequest.getDescription(false).replace("uri=", ""));
+        return errorResponse;
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public ErrorResponse handleBadCredentialsException(

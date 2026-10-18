@@ -11,11 +11,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 @RestController
-@RequestMapping("/api/v1/users")
+@RequestMapping("/api/v1/customers")
 @RequiredArgsConstructor
 @Tag(name = "Customers", description = "APIs quản lý khách hàng")
 public class CustomerController {
@@ -23,10 +24,10 @@ public class CustomerController {
     private final ICustomerService customerService;
 
 
-    @GetMapping("/customer")
+    @GetMapping("")
     @Operation(summary = "Lấy lên danh sách khách hàng ứng với cửa hàng hiện tại")
-    public ResponseData<List<CustomerDTO>> getListCustomer(@AuthenticationPrincipal CustomUserDetails customUserDetails){
-        List<CustomerDTO> customerDTOList = customerService.getListCustomer(customUserDetails);
+    public ResponseData<List<CustomerDTO>> getListCustomer(@RequestParam(required = false) String phone, @RequestParam(required = false, defaultValue = "10") Integer limit, @AuthenticationPrincipal CustomUserDetails customUserDetails){
+        List<CustomerDTO> customerDTOList = customerService.getListCustomer(phone, limit, customUserDetails);
         return new ResponseData<>("Get list customer success", customerDTOList, HttpStatus.OK.value());
 
     }

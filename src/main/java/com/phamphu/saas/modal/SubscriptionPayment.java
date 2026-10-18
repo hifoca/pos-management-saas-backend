@@ -1,6 +1,5 @@
 package com.phamphu.saas.modal;
 
-import com.phamphu.saas.enums.PaymentGateway;
 import com.phamphu.saas.enums.PaymentStatus;
 import com.phamphu.saas.enums.PaymentType;
 import jakarta.persistence.*;
@@ -15,7 +14,7 @@ import java.time.LocalDateTime;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class Payment {
+public class SubscriptionPayment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -35,10 +34,11 @@ public class Payment {
     @Column(name = "transaction_id")
     private String transactionId;
 
-    @Enumerated(EnumType.STRING)
-    private PaymentGateway paymentGateway;
+    @Column(name = "payment_gateway")
+    private String paymentGateway;
 
     @Column(name = "payment_status")
+    @Enumerated(EnumType.STRING)
     private PaymentStatus paymentStatus;
 
     @Column(name = "paid_at")

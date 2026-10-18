@@ -18,7 +18,7 @@ public class StorePaymentConfigService implements IStorePaymentConfigService {
     public StorePaymentConfig getPaymentSettingByStoreId(Long storeId) {
         Optional<StorePaymentConfig> paymentSettingOptional = storePaymentConfigRepository.findByStoreId(storeId);
         if(paymentSettingOptional.isEmpty()){
-            throw new ResourceNotFound("");
+            throw new ResourceNotFound("Cửa hàng chưa cấu hình thanh toán");
         }
         return paymentSettingOptional.get();
 

@@ -4,6 +4,7 @@ package com.phamphu.saas.service.impl;
 import com.phamphu.saas.dto.response.CheckoutResponse;
 import com.phamphu.saas.enums.PaymentStatus;
 import com.phamphu.saas.enums.PaymentType;
+import com.phamphu.saas.exception.InValidException;
 import com.phamphu.saas.modal.Order;
 import com.phamphu.saas.modal.StorePaymentConfig;
 import com.phamphu.saas.service.interfaces.IOrderPaymentService;
@@ -30,14 +31,19 @@ public class OrderPaymentService implements IOrderPaymentService {
 
     @Override
     public CheckoutResponse createQrPayment(Order order, StorePaymentConfig storePaymentConfig) {
+
+
+
         Map<String, String> signedFields = new LinkedHashMap<>();
-        signedFields.put("order_amount", order.getTotalAmount().toPlainString());
         signedFields.put("merchant", storePaymentConfig.getMerchantId());
         signedFields.put("currency", "VND");
+        signedFields.put("order_amount", order.getTotalAmount().toPlainString());
+
+
         signedFields.put("operation", "PURCHASE");
         signedFields.put("order_description", "Thanh toán cho đơn hàng: " + order.getInvoiceNumber());
         signedFields.put("order_invoice_number", order.getInvoiceNumber());
-        signedFields.put("customer_id", order.getCustomer().getId().toString());
+
         signedFields.put("payment_method", "BANK_TRANSFER");
         signedFields.put("success_url", "https://3da2-117-5-147-108.ngrok-free.app/success");
         signedFields.put("error_url", "https://3da2-117-5-147-108.ngrok-free.app/error");

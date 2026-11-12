@@ -58,8 +58,12 @@ public class StorePaymentConfig {
 
     // Secret key dùng để ký/xác thực theo giao thức nhà cung cấp
     // Lưu giá trị đã mã hóa
-    @Column(name = "secret_key_encrypted", length = 2048)
-    private String secretKeyEncrypted;
+    @Column(name = "secret_key_merchant", length = 2048)
+    private String secretKeyMerchant;
+
+    @Column(name = "secret_key_webhooks", length = 2048)
+    private String secretKeyWebhooks;
+
 
 
 

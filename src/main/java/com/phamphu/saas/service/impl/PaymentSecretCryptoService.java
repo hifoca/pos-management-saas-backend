@@ -16,6 +16,7 @@ import java.util.Base64;
 /**
  * Encrypts store payment secrets before they are persisted and decrypts them
  * only inside the backend when a payment operation needs the original value.
+ * thuật toán AES-256-GCM để mã hóa dữ liệu
  */
 @Service
 public class PaymentSecretCryptoService {

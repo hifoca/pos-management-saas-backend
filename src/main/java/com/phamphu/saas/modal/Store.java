@@ -48,6 +48,7 @@ public class Store {
     @Enumerated(EnumType.STRING)
     private StoreType storeType;
 
+    @Enumerated(EnumType.STRING)
     private StoreStatus status;
 
     @CreationTimestamp

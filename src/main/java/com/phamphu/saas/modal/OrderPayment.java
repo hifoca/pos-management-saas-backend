@@ -4,12 +4,18 @@ import com.phamphu.saas.enums.PaymentGateway;
 import com.phamphu.saas.enums.PaymentStatus;
 import com.phamphu.saas.enums.PaymentType;
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 @Entity
 @Table(name = "order_payment")
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+@Builder
 public class OrderPayment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,17 +29,13 @@ public class OrderPayment {
     @ManyToOne(fetch = FetchType.LAZY)
     private Order order;
 
-    // Cổng thanh toán, có thể null khi thanh toán tiền mặt
-    @Enumerated(EnumType.STRING)
-    @Column(name = "payment_gateway")
-    private PaymentGateway paymentGateway;
 
     // Nội dung chuyển khoản dùng để nhận diện thanh toán
     @Column(name = "payment_content", unique = true)
     private String paymentContent;
 
     // Mã giao dịch do bên cung cấp thanh toán trả về
-    @Column(name = "transaction_id")
+    @Column(name = "transaction_id", unique = true)
     private String transactionId;
 
     // Mã tham chiếu giao dịch
@@ -51,15 +53,16 @@ public class OrderPayment {
 
 
     // Số tiền cần thanh toán của giao dịch này (VND)
-    @Column(name = "amount", nullable = false, precision = 19, scale = 0)
-    private BigDecimal amount;
+    @Column(name = "receivedAmount", nullable = false, precision = 19, scale = 0)
+    private BigDecimal receivedAmount;
 
     // Lý do thanh toán thất bại
     @Column(name = "failure_reason", length = 1000)
     private String failureReason;
 
     // Thời điểm tạo giao dịch thanh toán
-    @CreationTimestamp
+
     @Column(name = "created_at", nullable = false, updatable = false)
+    @CreationTimestamp
     private LocalDateTime createdAt;
 }

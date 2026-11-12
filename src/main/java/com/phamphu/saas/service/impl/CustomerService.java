@@ -37,4 +37,11 @@ public class CustomerService implements ICustomerService {
                 .map(CustomerMapper::toDTO)
                 .toList();
     }
+
+    @Override
+    public void redeemCustomerPoints(Long customerId, int point) {
+        customerRepository.redeemCustomerPoints(customerId, point);
+
+
+    }
 }

@@ -12,16 +12,12 @@ import com.phamphu.saas.exception.InValidException;
 import com.phamphu.saas.exception.InsufficientStockException;
 import com.phamphu.saas.exception.ResourceNotFound;
 import com.phamphu.saas.modal.*;
-import com.phamphu.saas.repository.ICustomerRepository;
-import com.phamphu.saas.repository.IInventoryRepository;
-import com.phamphu.saas.repository.IOrderRepository;
-import com.phamphu.saas.repository.IProductRepository;
-import com.phamphu.saas.service.interfaces.IOrderService;
-import com.phamphu.saas.service.interfaces.IOrderPaymentService;
-import com.phamphu.saas.service.interfaces.IStorePaymentConfigService;
+import com.phamphu.saas.repository.*;
+import com.phamphu.saas.service.interfaces.*;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 
 import java.math.BigDecimal;
@@ -39,9 +35,18 @@ public class OrderService implements IOrderService {
     private final IInventoryRepository inventoryRepository;
     private final ICustomerRepository customerRepository;
     private final IOrderRepository orderRepository;
-    private final IOrderPaymentService orderPaymentService;
+    private final IPaymentService paymentService;
     private final IStorePaymentConfigService paymentSettingService;
+    private final IOrderPaymentService orderPaymentService;
+    private final IOrderItemService orderItemService;
+    private final IIventoryRepository iventoryRepository;
 
+    /**
+     *
+     * @param request
+     * @param customUserDetails
+     * @return
+     */
 
     private PreparedOrder prepareOrderForCheckout(CreateOrderRequest request, CustomUserDetails customUserDetails) {
         User cashier = customUserDetails.getUser();
@@ -90,10 +95,7 @@ public class OrderService implements IOrderService {
             if(optionalInventory.isEmpty()){
                 throw new InValidException("Sản phẩm " + product.getName() + " chưa có tồn kho ở chi nhánh này");
             }
-            if(optionalInventory.get().getQuantity() < orderRequest.getQuantity()){
-                throw new InsufficientStockException( "Sản phẩm " + product.getName()
-                        + " không đủ số lượng " );
-            }
+
             preparedOrderItemList.add(PreparedOrderItem.builder().product(product).quantity(orderRequest.getQuantity()).build());
             subtotalAmount += product.getSellingPrice() * orderRequest.getQuantity();
         }
@@ -109,28 +111,8 @@ public class OrderService implements IOrderService {
 
     }
 
-    private String generateInvoiceNumber() {
-        return "INV-" + UUID.randomUUID().toString();
-    }
-
-
-
-    private Order addOrder(PreparedOrder preparedOrder, CustomUserDetails customUserDetails, PaymentType paymentType) {
-        Order saveOrder = Order.builder()
-                .totalAmount(preparedOrder.getTotalAmount())
-                .subtotalAmount(preparedOrder.getSubtotalAmount())
-                .customer(preparedOrder.getCustomer())
-                .branch(customUserDetails.getUser().getBranch())
-                .orderStatus(paymentType == PaymentType.CASH  ? OrderStatus.COMPLETED : OrderStatus.PENDING_PAYMENT)
-                .pointsUsed(preparedOrder.getPointsUsed())
-                .discountAmount(preparedOrder.getPointsUsed() * PointConstants.POINT_TO_MONEY_RATE)
-                .cashier(customUserDetails.getUser())
-                .invoiceNumber(generateInvoiceNumber())
-                .createdAt(LocalDateTime.now())
-                .build();
-        return orderRepository.save(saveOrder);
-
-
+    private  String generateInvoiceNumber() {
+        return "INV" + UUID.randomUUID().toString();
     }
 
     @Override
@@ -153,10 +135,69 @@ public class OrderService implements IOrderService {
 
     }
 
+    private Order addOrder(PreparedOrder preparedOrder, CustomUserDetails customUserDetails, PaymentType paymentType) {
+        Order saveOrder = Order.builder()
+                .totalAmount(preparedOrder.getTotalAmount())
+                .subtotalAmount(preparedOrder.getSubtotalAmount())
+                .customer(preparedOrder.getCustomer())
+                .branch(customUserDetails.getUser().getBranch())
+                .store(customUserDetails.getUser().getStore())
+                .orderStatus(paymentType == PaymentType.CASH  ? OrderStatus.COMPLETED : OrderStatus.PENDING_PAYMENT)
+                .pointsUsed(preparedOrder.getPointsUsed())
+                .discountAmount(preparedOrder.getPointsUsed() * PointConstants.POINT_TO_MONEY_RATE)
+                .cashier(customUserDetails.getUser())
+                .invoiceNumber(generateInvoiceNumber())
+                .createdAt(LocalDateTime.now())
+                .build();
+        return orderRepository.save(saveOrder);
+
+
+    }
+
+
+
+    @Override
+    public Order getOrderByInvoiceNumber(String invoiceNumber) {
+        Optional<Order> orderOptional = orderRepository.findByInvoiceNumber(invoiceNumber);
+        if(orderOptional.isEmpty()){
+            throw new ResourceNotFound( "Invoice not found with invoice number: " + invoiceNumber);
+
+        }
+        return orderOptional.get();
+
+
+
+    }
+
+    @Override
+    public void updateOrderStatus(Order order, OrderStatus orderStatus) {
+        if(OrderStatus.COMPLETED == orderStatus){
+            order.setOrderStatus(OrderStatus.COMPLETED);
+        }
+        if(OrderStatus.CANCELLED == orderStatus){
+            order.setOrderStatus(OrderStatus.CANCELLED);
+        }
+        orderRepository.save(order);
+    }
+
+
     private CheckoutResponse checkoutQr(PreparedOrder preparedOrder, CustomUserDetails customUserDetails) {
-        Order order =  addOrder(preparedOrder,customUserDetails, PaymentType.QR);
+
+        Long branchId = customUserDetails.getUser().getBranch().getId();
+
+        // 1. Giữ chỗ trước: hết hàng thì ném exception ngay, chưa tạo đơn, không có QR
+        reserveStock(preparedOrder, branchId);
+
+
+        //Chèn thông tin vào order với thông tin là chưa thanh toán.
+        Order order = addOrder(preparedOrder,customUserDetails, PaymentType.QR);
+
+        //Chèn thông tin khách hàng mua những gì vào bảng order_item.
+        orderItemService.addOrderItems(order, preparedOrder);
+
         StorePaymentConfig storePaymentConfig = paymentSettingService.getPaymentSettingByStoreId(customUserDetails.getUser().getStore().getId());
-        return orderPaymentService.createQrPayment(order, storePaymentConfig);
+        orderPaymentService.saveOrderPayment(order);
+        return paymentService.createQrPayment(order, storePaymentConfig);
 
     }
 
@@ -165,6 +206,26 @@ public class OrderService implements IOrderService {
 //
 //
 //    }
+
+
+     private void reserveStock(PreparedOrder preparedOrder, Long branchId) {
+        List<PreparedOrderItem> preparedOrderItemList = new ArrayList<>(preparedOrder.getItems());
+        List<String> failed = new ArrayList<>();
+        for (PreparedOrderItem preparedOrderItem: preparedOrderItemList){
+            int updated = iventoryRepository.reserveStock(preparedOrderItem.getProduct().getId(), branchId, preparedOrderItem.getQuantity());
+            if (updated == 0) {
+                failed.add(preparedOrderItem.getProduct().getName());
+            }
+        }
+
+        if (!failed.isEmpty()) {
+            // ném exception -> transaction rollback, các sản phẩm đã reserve được hoàn lại
+            throw new InsufficientStockException("Một số sản phẩm không đủ tồn kho", failed);
+        }
+
+
+
+    }
 
 
 }

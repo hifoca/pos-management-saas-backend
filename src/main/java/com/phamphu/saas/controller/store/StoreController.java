@@ -59,10 +59,11 @@ public class StoreController {
     }
 
 
-    //API tạo Store - ADMIN
+    //API tạo Store
 
-    //API xem danh sách các store - ADMIN
-    //API xem chi tiết các Store - ADMIN
+
+
+
     //API các Store cần phê duyệt -ADMIN
 
     //Thêm nhân viên vào Store -ADMIN AND OWNER

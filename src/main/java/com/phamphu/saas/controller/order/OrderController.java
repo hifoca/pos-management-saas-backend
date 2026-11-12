@@ -27,12 +27,4 @@ public class OrderController {
         return new ResponseData<>("Create order is success", checkoutResponse, HttpStatus.OK.value());
     }
 
-
-
-
-
-
-
-
-
 }

@@ -23,11 +23,6 @@ public class OrderItem {
     @Column(name = "price", precision = 19, scale = 0, nullable = false)
     private BigDecimal price;
 
-    @Column(name = "product_name", nullable = false, length = 255)
-    private String productName;
-
-    @Column(name = "product_sku", nullable = false, length = 100)
-    private String productSku;
 
     @ManyToOne
     private Product product;

@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface ICustomerService {
     List<CustomerDTO> getListCustomer(String phone, Integer limit, CustomUserDetails customUserDetails);
+    void redeemCustomerPoints(Long customerId, int point);
 }

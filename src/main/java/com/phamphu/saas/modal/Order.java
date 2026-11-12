@@ -44,6 +44,9 @@ public class Order {
     private Branch branch;
 
     @ManyToOne
+    private Store store;
+
+    @ManyToOne
     private User cashier;
 
     @ManyToOne

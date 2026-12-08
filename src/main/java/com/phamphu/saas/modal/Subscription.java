@@ -23,11 +23,11 @@ public class Subscription {
     private Long id;
 
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "subscription_plan_id")
     private SubscriptionPlan subscriptionPlan;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "store_id")
     private Store store;
 
@@ -38,7 +38,12 @@ public class Subscription {
 
 
     @Column(name = "payment_status")
+    @Enumerated(EnumType.STRING)
     private PaymentStatus paymentStatus;
+
+
+    @Column(name = "order_number", length = 50)
+    private String orderNumber;
 
 
     @CreationTimestamp

@@ -17,6 +17,9 @@ app:
 
 sepay:
   checkout-url: https://pay.sepay.vn/v1/checkout/init
+  merchant-id: ${SEPAY_MERCHANT_ID}
+  secret-key: ${SEPAY_SECRET_KEY}
+  webhook-secret: ${SEPAY_WEBHOOK_SECRET}
 
 jwt:
   access-token-key: ${JWT_ACCESS_SECRET}

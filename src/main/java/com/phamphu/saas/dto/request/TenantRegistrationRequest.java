@@ -1,5 +1,6 @@
 package com.phamphu.saas.dto.request;
 
+import com.phamphu.saas.enums.StoreType;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -35,13 +36,12 @@ public class TenantRegistrationRequest {
 
     @NotBlank(message = "Store type cannot be blank")
     @Size(max = 50, message = "Store type cannot exceed 50 characters")
-    private String storeType;
+    private StoreType storeType;
 
 
     private String description;
 
-    @Size(max = 500, message = "Logo URL cannot exceed 500 characters")
-    private String logoUrl;
+
 
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")

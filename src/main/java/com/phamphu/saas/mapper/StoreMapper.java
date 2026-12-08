@@ -1,6 +1,8 @@
 package com.phamphu.saas.mapper;
 
+import com.phamphu.saas.dto.request.CreateStoreRequest;
 import com.phamphu.saas.dto.response.StoreDTO;
+import com.phamphu.saas.enums.StoreStatus;
 import com.phamphu.saas.modal.Store;
 
 public class StoreMapper {
@@ -20,5 +22,16 @@ public class StoreMapper {
                 .storeType(store.getStoreType().toString())
                 .build();
 
+    }
+
+    public static Store toEntity(CreateStoreRequest storeRequest){
+        return Store.builder()
+                .contactPhone(storeRequest.getContactPhone())
+                .brand(storeRequest.getBranch())
+                .contactEmail(storeRequest.getContactEmail())
+                .businessRegistrationNumber(storeRequest.getBusinessRegistrationNumber())
+                .storeType(storeRequest.getStoreType())
+                .status(StoreStatus.PENDING)
+                .build();
     }
 }

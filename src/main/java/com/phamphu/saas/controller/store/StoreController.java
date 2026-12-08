@@ -1,11 +1,13 @@
 package com.phamphu.saas.controller.store;
 
+import com.phamphu.saas.dto.request.CreateStoreRequest;
 import com.phamphu.saas.dto.request.UpdateStoreProfileRequest;
 import com.phamphu.saas.dto.response.PageResponse;
 import com.phamphu.saas.dto.response.ResponseData;
 import com.phamphu.saas.dto.response.StoreDTO;
 import com.phamphu.saas.enums.StoreStatus;
 import com.phamphu.saas.enums.StoreType;
+import com.phamphu.saas.modal.Store;
 import com.phamphu.saas.service.impl.CustomUserDetails;
 import com.phamphu.saas.service.interfaces.IStoreService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -60,6 +62,10 @@ public class StoreController {
 
 
     //API tạo Store
+    public ResponseData<Store> createStore(@RequestBody @Valid CreateStoreRequest storeRequest){
+        return new ResponseData<>("Create store is sccussful", storeService.createStore(storeRequest), HttpStatus.CREATED.value());
+
+    }
 
 
 
@@ -96,7 +102,7 @@ public class StoreController {
     @Operation(summary = "Lấy thông tin chi tiết một cửa hàng", description = "Cho phép (ADMIN) lấy thông tin chi tiết của một cửa hàng")
     public ResponseData<StoreDTO> getStoreById(@PathVariable Long id){
         log.info("Get store by id request - storeId={}", id);
-        StoreDTO storeDTO = storeService.getStoreById(id);
+        StoreDTO storeDTO = storeService.getStoreProfile(id);
         log.info("Get store by id success - storeId={}", id);
         return new ResponseData<>("Get store success", storeDTO, HttpStatus.OK.value());
     }
@@ -113,6 +119,24 @@ public class StoreController {
         return new ResponseData<>("Get pending stores success", storeDTOPageResponse, HttpStatus.OK.value());
 
     }
+
+    @PatchMapping("/status/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseData<StoreDTO> updateStoreStatusById(@PathVariable(name = "id") Long storeId){
+        return new ResponseData<>("Update store is sccussful", storeService.updateStoreStatusById(storeId), HttpStatus.OK.value());
+
+    }
+
+
+
+
+
+
+
+
+
+
+
 
 
 

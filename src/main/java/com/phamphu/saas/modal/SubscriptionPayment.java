@@ -5,10 +5,11 @@ import com.phamphu.saas.enums.PaymentType;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "payment")
+@Table(name = "subscription_payment")
 @Getter
 @Setter
 @Builder
@@ -19,7 +20,7 @@ public class SubscriptionPayment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Double amount;
+    private BigDecimal receivedAmount;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "store_id")
@@ -34,8 +35,7 @@ public class SubscriptionPayment {
     @Column(name = "transaction_id")
     private String transactionId;
 
-    @Column(name = "payment_gateway")
-    private String paymentGateway;
+
 
     @Column(name = "payment_status")
     @Enumerated(EnumType.STRING)

@@ -1,6 +1,7 @@
 package com.phamphu.saas.modal;
 
 import com.phamphu.saas.enums.StoreStatus;
+import com.phamphu.saas.enums.StoreType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -26,13 +27,28 @@ public class Store {
 
     private String description;
 
+    @Column(name = "logo_url")
+    private String logoUrl;
 
-    @OneToOne
-    private User storeAdmin;
+    @Column(name = "contact_email")
+    private String contactEmail;
+
+    @Column(name = "contact_phone")
+    private String contactPhone;
+
+    @Column(name = "business_registration_number")
+    private String businessRegistrationNumber;
+
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner")
+    private User storeOwner;
 
     @Column(name = "store_type")
-    private String storeType;
+    @Enumerated(EnumType.STRING)
+    private StoreType storeType;
 
+    @Enumerated(EnumType.STRING)
     private StoreStatus status;
 
     @CreationTimestamp

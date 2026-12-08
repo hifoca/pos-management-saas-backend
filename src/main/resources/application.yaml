@@ -11,5 +11,34 @@ spring:
     hibernate:
       ddl-auto: update
 
+app:
+  crypto:
+    key-base64: ${APP_CRYPTO_KEY_BASE64}
+
+sepay:
+  checkout-url: https://pay.sepay.vn/v1/checkout/init
+  merchant-id: ${SEPAY_MERCHANT_ID}
+  secret-key: ${SEPAY_SECRET_KEY}
+  webhook-secret: ${SEPAY_WEBHOOK_SECRET}
+
+jwt:
+  access-token-key: ${JWT_ACCESS_SECRET}
+  access-token-expiration: ${JWT_ACCESS_EXPIRATION}
+  refresh-token-key: ${JWT_REFRESH_SECRET}
+  refresh-token-expiration: ${JWT_REFRESH_EXPIRATION}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    org:
+      springframework:
+        security: TRACE
+
+
 
 

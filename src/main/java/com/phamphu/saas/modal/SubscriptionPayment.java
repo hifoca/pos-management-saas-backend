@@ -1,26 +1,26 @@
 package com.phamphu.saas.modal;
 
-import com.phamphu.saas.enums.PaymentGateway;
 import com.phamphu.saas.enums.PaymentStatus;
 import com.phamphu.saas.enums.PaymentType;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "payemt")
+@Table(name = "subscription_payment")
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class Payment {
+public class SubscriptionPayment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Double amount;
+    private BigDecimal receivedAmount;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "store_id")
@@ -35,10 +35,10 @@ public class Payment {
     @Column(name = "transaction_id")
     private String transactionId;
 
-    @Enumerated(EnumType.STRING)
-    private PaymentGateway paymentGateway;
+
 
     @Column(name = "payment_status")
+    @Enumerated(EnumType.STRING)
     private PaymentStatus paymentStatus;
 
     @Column(name = "paid_at")

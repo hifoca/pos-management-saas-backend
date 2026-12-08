@@ -1,5 +1,6 @@
 package com.phamphu.saas.service.impl;
 
+import com.phamphu.saas.dto.request.CreateStoreRequest;
 import com.phamphu.saas.dto.request.UpdateStoreProfileRequest;
 import com.phamphu.saas.dto.response.PageResponse;
 import com.phamphu.saas.dto.response.StoreDTO;
@@ -86,11 +87,19 @@ public class StoreService implements IStoreService {
 
     }
 
+
+
     @Override
-    public StoreDTO getStoreById(Long id) {
+    public StoreDTO getStoreProfile(Long id) {
+        Store store = findStoreById(id);
+        return StoreMapper.toDTO(store);
+    }
+
+    @Override
+    public Store findStoreById(Long id) {
         Optional<Store> optionalStore = storeRepository.findById(id);
         if (optionalStore.isPresent()){
-            return StoreMapper.toDTO(optionalStore.get());
+            return optionalStore.get();
         } else{
             throw new ResourceNotFound("Store not found with id: " + id);
         }
@@ -115,6 +124,28 @@ public class StoreService implements IStoreService {
         pageResponse.setPageSize(storePage.getSize());
         pageResponse.setTotalPage(storePage.getTotalPages());
         return pageResponse;
+
+
+
+    }
+
+    @Override
+    public Store createStore(CreateStoreRequest storeRequest) {
+      return storeRepository.save(StoreMapper.toEntity(storeRequest));
+
+    }
+
+    @Override
+    public StoreDTO updateStoreStatusById(Long storeId) {
+        /**Tìm xem có store nào như thế không dự trên cái id */
+
+        Store store = findStoreById(storeId);
+        store.setStatus(StoreStatus.ACTIVE);
+        Store updatedStore = storeRepository.save(store);
+
+        /** Gửi email về store đó thông báo đã kích hoạt - sau phát triển thêm*/
+        /**Trả thông tin StoreDTO về để FE cập nhật */
+        return StoreMapper.toDTO(updatedStore);
 
 
 

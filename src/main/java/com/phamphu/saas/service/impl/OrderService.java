@@ -16,7 +16,6 @@ import com.phamphu.saas.repository.*;
 import com.phamphu.saas.service.interfaces.*;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 
 
@@ -35,7 +34,7 @@ public class OrderService implements IOrderService {
     private final IInventoryRepository inventoryRepository;
     private final ICustomerRepository customerRepository;
     private final IOrderRepository orderRepository;
-    private final IPaymentService paymentService;
+    private final IOrderCheckoutPaymentService paymentService;
     private final IStorePaymentConfigService paymentSettingService;
     private final IOrderPaymentService orderPaymentService;
     private final IOrderItemService orderItemService;

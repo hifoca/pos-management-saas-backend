@@ -29,7 +29,7 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
-public class PaymentService implements IPaymentService {
+public class OrderCheckoutPaymentService implements IOrderCheckoutPaymentService {
 
     private final PaymentSecretCryptoService paymentSecretCryptoService;
     private final IOrderService orderService;
@@ -38,6 +38,7 @@ public class PaymentService implements IPaymentService {
     private final IIventoryService iventoryService;
     private final ICustomerService customerService;
     private final ICustomerPointTransactionService customerPointTransactionService;
+    private final PaymentSecurityService paymentSecurityService;
 
     @Value("${sepay.checkout-url}")
     private String checkoutUrl;
@@ -58,7 +59,8 @@ public class PaymentService implements IPaymentService {
         signedFields.put("success_url", "https://3da2-117-5-147-108.ngrok-free.app/payment/status/success?invoice=" + order.getInvoiceNumber());
         signedFields.put("error_url", "https://3da2-117-5-147-108.ngrok-free.app/payment/status/error?invoice=" + order.getInvoiceNumber());
         signedFields.put("cancel_url", "https://3da2-117-5-147-108.ngrok-free.app/payment/status/cancel?invoice=" + order.getInvoiceNumber());
-        signedFields.put("signature", sign(paymentSecretCryptoService.decrypt(storePaymentConfig.getSecretKeyMerchant()), signedFields));
+        signedFields.put("signature", paymentSecurityService.sign(paymentSecretCryptoService.decrypt(storePaymentConfig.getSecretKeyMerchant()), signedFields));
+
 
         return CheckoutResponse.builder()
                 .invoiceNumber(order.getInvoiceNumber())
@@ -145,51 +147,10 @@ public class PaymentService implements IPaymentService {
     }
 
 
-    //Hàm tạo chữ ký signature
-    private String sign(String secretKeyMerchant, Map<String, String> fields){
-
-        //Bước 1: ghép chuỗi field=value, nối bằng dấu phẩy
-        StringBuilder signedText = new StringBuilder();
-        int total = fields.size();   // tổng số field trong map
-        int count = 0;
-        for (Map.Entry<String, String> entry: fields.entrySet()){
-            count++;
-            signedText.append(entry.getKey()).append("=").append(entry.getValue());
-            if(count < total){
-                signedText.append(",");
-            }
-        }
-
-        return signBase64(hmacSha256(signedText.toString(), secretKeyMerchant));
-    }
-
-    //Sử dụng thuật toán HmacSHA256 để tạo ra chữ ký dưới dạng một byte[]
-    private byte[] hmacSha256(String data, String key) {
-        try {
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            return mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
-        } catch (GeneralSecurityException e) {
-            throw new IllegalStateException("Không tạo được chữ ký SePay", e);
-        }
-    }
-
-    //Cách viết (chuyển đổi) mảng byte[] (chữ ký đó) thành dạng chuỗi ký tự
-    private String signBase64(byte[] raw) {
-        return Base64.getEncoder().encodeToString(raw);
-    }
 
 
-    //Verify chữ ký
-    private boolean verifyWebhookSignature(String timestamp, String payload,
-                                           String signature, String secretKeyWebhooks) {
-        byte[] raw = hmacSha256(timestamp + "." + payload, secretKeyWebhooks);
-        String expected = "sha256=" + HexFormat.of().formatHex(raw);   // hex chữ thường
 
-        return MessageDigest.isEqual(
-                expected.getBytes(StandardCharsets.UTF_8),
-                signature.getBytes(StandardCharsets.UTF_8));
-    }
+
 
 
 

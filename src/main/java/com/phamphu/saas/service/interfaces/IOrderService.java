@@ -13,5 +13,4 @@ public interface IOrderService {
     CheckoutResponse createOrder(CustomUserDetails customUserDetails, CreateOrderRequest orderRequest);
     Order getOrderByInvoiceNumber(String invoiceNumber);
     void updateOrderStatus(Order order, OrderStatus orderStatus);
-    void
 }

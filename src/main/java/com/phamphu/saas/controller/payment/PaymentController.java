@@ -2,8 +2,7 @@ package com.phamphu.saas.controller.payment;
 
 import com.phamphu.saas.dto.request.IpnRequest;
 import com.phamphu.saas.dto.response.ResponseData;
-import com.phamphu.saas.service.impl.PaymentService;
-import com.phamphu.saas.service.interfaces.IPaymentService;
+import com.phamphu.saas.service.interfaces.IOrderCheckoutPaymentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class PaymentController {
 
-    private final IPaymentService paymentService;
+    private final IOrderCheckoutPaymentService paymentService;
 
     @PostMapping("")
     public ResponseData<?> confirmWebhooks(@RequestHeader(value = "X-Secret-Key", defaultValue = "") String secretKey,

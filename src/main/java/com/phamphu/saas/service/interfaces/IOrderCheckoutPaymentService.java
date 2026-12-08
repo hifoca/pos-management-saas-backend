@@ -7,7 +7,7 @@ import com.phamphu.saas.dto.response.ResponseData;
 import com.phamphu.saas.modal.Order;
 import com.phamphu.saas.modal.StorePaymentConfig;
 
-public interface IPaymentService {
+public interface IOrderCheckoutPaymentService {
     CheckoutResponse createQrPayment(Order order, StorePaymentConfig storePaymentConfig);
 
 
